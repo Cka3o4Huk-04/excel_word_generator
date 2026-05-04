@@ -1,0 +1,66 @@
+variables:
+  base_path: "."
+  date_format: "%d.%m.%Y"
+  tekdat2: "25.04.2026"
+
+sources:
+  excel_1:
+    path: "../списки/Список ЮЛ.xlsx"
+    sheet: 0
+    header: true
+
+  excel_2:
+    path: "../списки/оквэд.xlsx"
+    sheet: 0
+    header: true
+
+master: excel_1
+
+joins:
+  - left: excel_1.11
+    right: excel_2.1
+  
+
+template_path: "../templates/УведомлениеЮЛ.docx"
+output_base_dir: "../output"
+
+current_date:
+  enabled: true
+  format: "{{variables.date_format}}"
+
+field_transformations:
+  regnum_norm:
+    source: excel_1.4
+    type: regnum
+    mask: "***-***-******"
+    auto_pad_left: true
+    pad_to_length: 12
+    pad_char: "0"
+
+  folder_id:
+    source: excel_1.4
+    type: regnum
+    auto_pad_left: true
+    pad_to_length: 12
+    pad_char: "0"
+    mask: "***-***-******"
+
+file_naming:
+  folder_mask: "{{folder_id}}"
+  file_mask: "Уведомление ЮЛ.docx"
+
+replace_rules:
+  "{{excel_1_6}}": excel_1.4
+  "{{excel_1_2}}": excel_1.2
+  "{{excel_1_12}}": excel_1.12
+  "{{excel_1_11}}": excel_1.11
+  "{{excel_2_2}}": excel_2.2
+  "{{excel_1_14}}": excel_1.14
+  "{{TEKD}}": tekdat2
+
+settings:
+  nan_replacement: ""
+  log_level: INFO
+  skip_on_error: true
+  stop_on_missing_file: true
+  on_duplicate_filename: suffix

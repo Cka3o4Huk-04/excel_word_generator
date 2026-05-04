@@ -1,0 +1,26 @@
+# Полная конфигурация Excel to Word Generator
+master: employees
+
+# Конфигурация файлов
+files:
+  employees:
+    path: data.xlsx
+    alias: employees
+    sheets: [Sheet1]
+
+# JOIN операции (опционально)
+joins: []
+
+# Конфигурация выходных файлов
+output:
+  # Шаблон имени файла (использует плейсхолдеры из данных)
+  filename_template: "Договор_{employees_1}_{employees_2}"
+  # Шаблон пути (относительно output_dir)
+  path_template: "договоры/{employees_3}"
+  # Формат даты для плейсхолдеров
+  date_format: "%d.%m.%Y"
+  # Разделитель для множественных значений
+  separator: "_"
+
+# Выходная директория
+output_dir: output

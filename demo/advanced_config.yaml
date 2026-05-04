@@ -1,0 +1,78 @@
+# Продвинутая конфигурация excel_word_generator с возможностями install5
+# Объединяет простоту excel_word_generator с мощью install5
+
+# Переменные для переиспользования
+variables:
+  base_path: "demo"
+  output_dir: "{{variables.base_path}}/output"
+  template_dir: "{{variables.base_path}}/templates"
+
+# Источники данных (аналог sources в install5)
+sources:
+  employees:
+    path: "{{variables.base_path}}/data.xlsx"
+    sheet: "Employees"
+  departments:
+    path: "{{variables.base_path}}/data.xlsx"
+    sheet: "Departments"
+
+# Трансформации данных (новая возможность)
+transformations:
+  full_name:
+    source: "first_name"
+    type: "string"
+    trim: true
+    upper: true
+
+  phone_formatted:
+    source: "phone"
+    type: "phone"
+    mask: "+7 (***) ***-**-**"
+
+  snils_formatted:
+    source: "snils"
+    type: "snils"
+    mask: "***-***-*** **"
+
+  reg_num_formatted:
+    source: "registration_number"
+    type: "regnum"
+    mask: "**-**-**/**"
+
+  salary_formatted:
+    source: "salary"
+    type: "number"
+    decimal_places: 2
+    thousands_separator: " "
+
+  hire_date_formatted:
+    source: "hire_date"
+    type: "date"
+    format: "%d.%m.%Y"
+    input_format: "%Y-%m-%d"
+
+# JOIN операции (простой синтаксис как в install5)
+links:
+  - left: "employees.1"    # employees.id
+    right: "departments.1" # departments.id
+
+# Настройки генерации документов
+output:
+  # Шаблоны имен файлов с плейсхолдерами
+  filename_pattern: "{{full_name}} - {{current_date}}.docx"
+  folder_pattern: "{{variables.output_dir}}/{{department_name}}"
+
+  # Маппинг полей для масок (***)
+  field_mappings:
+    snils: "snils_formatted"
+    phone: "phone_formatted"
+    regnum: "reg_num_formatted"
+
+# Путь к шаблону документа
+template_path: "{{variables.template_dir}}/employee_template.docx"
+
+# Настройки генерации
+generation:
+  skip_on_missing_file: false
+  stop_on_error: false
+  on_duplicate_filename: "overwrite"

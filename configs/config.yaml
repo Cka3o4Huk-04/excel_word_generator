@@ -1,0 +1,6 @@
+master: employees
+files:
+  employees:
+    path: demo/data.xlsx
+    sheets: [Sheet1]
+output_dir: demo/output
